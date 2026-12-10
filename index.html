@@ -67,6 +67,29 @@ input[type=search]{flex:1 1 180px}
 .note{color:var(--muted); font-size:.88rem; margin-top:2px}
 .empty,.warn{padding:14px; border:1px dashed var(--line); border-radius:10px; background:var(--card); color:var(--muted)}
 .warn{margin-bottom:12px}
+
+.tabs{display:flex; gap:6px; margin:0 0 16px}
+.tabs button{font:inherit; font-weight:600; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 16px; cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink); color:var(--paper)}
+#view-chat[hidden],#view-heft[hidden]{display:none}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:16px}
+.panel h3{font:700 1.05rem "Bricolage Grotesque",sans-serif; margin:0 0 8px; color:var(--ink)}
+#msgs{display:flex; flex-direction:column; gap:8px; margin:10px 0; max-height:50vh; overflow:auto}
+.msg{padding:8px 12px; border-radius:10px; max-width:88%}
+.msg.me{align-self:flex-end; background:var(--ink); color:var(--paper)}
+.msg.bot{align-self:flex-start; background:var(--card); border:1px solid var(--line); display:flex; gap:8px; align-items:flex-start}
+.msg.bot .play{flex:none}
+.cbar{display:flex; gap:8px}
+.cbar textarea{flex:1}
+textarea,input[type=password],input[type=text]{font:inherit; color:var(--text); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; min-width:0}
+textarea{resize:vertical}
+.btn{font:inherit; font-weight:600; color:var(--paper); background:var(--ink); border:0; border-radius:8px; padding:8px 14px; cursor:pointer}
+.btn.alt{color:var(--ink); background:transparent; border:1px solid var(--ink)}
+.btn:disabled{opacity:.5; cursor:wait}
+.row2{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0}
+.row2>input{flex:1 1 160px}
+#status{color:var(--muted); font-size:.9rem; min-height:1.3em; margin-top:6px}
+#status.err{color:var(--margin)}
 @media (max-width:520px){.page{padding-left:44px}.page::before{left:28px}}
 </style>
 </head>
@@ -74,6 +97,11 @@ input[type=search]{flex:1 1 180px}
 <main class="page">
   <h1>Deutsch-Heft</h1>
   <p class="sub" id="count">Lade Einträge…</p>
+  <div class="tabs" role="tablist">
+    <button data-tab="heft" aria-selected="true">Heft</button>
+    <button data-tab="chat" aria-selected="false">Chat</button>
+  </div>
+  <div id="view-heft">
   <div id="warn"></div>
   <div class="bar">
     <input type="search" id="q" placeholder="Search German or English" aria-label="Search">
@@ -87,6 +115,32 @@ input[type=search]{flex:1 1 180px}
   </div>
   <nav class="days" id="days" aria-label="Days"></nav>
   <div id="list"></div>
+  </div>
+  <section id="view-chat" hidden>
+    <div class="panel">
+      <h3>Practice chat</h3>
+      <div class="row2">
+        <input type="password" id="pass" placeholder="Passphrase" autocomplete="current-password" aria-label="Passphrase">
+        <input type="text" id="topic2" placeholder="Topic, e.g. at the gym" value="Alltag" aria-label="Topic">
+        <button class="btn alt" id="start">Start / restart</button>
+      </div>
+      <div id="msgs" aria-live="polite"></div>
+      <div class="cbar">
+        <textarea id="in" rows="2" placeholder="Antworte auf Deutsch…" aria-label="Your message"></textarea>
+        <button class="btn" id="send">Send</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Entry for the notebook</h3>
+      <p class="sub" style="margin:0 0 8px">Generate it from the chat above, or paste Q:/A: markdown from Claude or ChatGPT. Edit freely, then save.</p>
+      <textarea id="md" rows="12" placeholder="---&#10;title: ...&#10;date: ...&#10;topic: ...&#10;---&#10;Q: ... | ...&#10;A: ... | ..." aria-label="Entry markdown"></textarea>
+      <div class="row2">
+        <button class="btn alt" id="gen">Generate from chat</button>
+        <button class="btn" id="commit">Save to repo</button>
+      </div>
+    </div>
+    <div id="status"></div>
+  </section>
 </main>
 <script>
 const $ = s => document.querySelector(s);
@@ -181,6 +235,66 @@ fetch('data.json').then(r => r.json()).then(d => {
   $('#topic').innerHTML += topics.map(t => `<option>${esc(t)}</option>`).join('');
   render();
 }).catch(() => { $('#count').textContent = 'Could not load data.json. Run node build.js first.'; });
+
+// ---------- tabs ----------
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  $('#view-heft').hidden = b.dataset.tab !== 'heft';
+  $('#view-chat').hidden = b.dataset.tab !== 'chat';
+}));
+
+// ---------- chat ----------
+let chat = [];
+try { $('#pass').value = localStorage.getItem('pp') || ''; } catch (e) {}
+const setStatus = (t, err) => { $('#status').textContent = t; $('#status').className = err ? 'err' : ''; };
+const germanPart = t => { const out = []; for (const l of t.split('\n')) { if (l.trim().startsWith('(')) break; out.push(l); } return out.join(' ').trim(); };
+
+async function api(path, body) {
+  try { localStorage.setItem('pp', $('#pass').value); } catch (e) {}
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ passphrase: $('#pass').value, ...body }) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+  return j;
+}
+async function busy(btns, fn) {
+  btns.forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { setStatus(e.message, true); }
+  btns.forEach(b => b.disabled = false);
+}
+function drawChat() {
+  $('#msgs').innerHTML = chat.map(m => m.role === 'user'
+    ? `<div class="msg me">${esc(m.text)}</div>`
+    : `<div class="msg bot"><button class="play" data-say="${esc(germanPart(m.text))}" aria-label="Listen">▶</button><div>${esc(m.text).replace(/\n/g, '<br>')}</div></div>`).join('');
+  $('#msgs').scrollTop = $('#msgs').scrollHeight;
+}
+async function sendText(text) {
+  chat.push({ role: 'user', text });
+  drawChat(); setStatus('…');
+  try {
+    const j = await api('/api/chat', { topic: $('#topic2').value, messages: chat });
+    chat.push({ role: 'model', text: j.text }); setStatus('');
+  } catch (e) { chat.pop(); setStatus(e.message, true); throw e; }
+  drawChat();
+}
+$('#msgs').addEventListener('click', ev => { const p = ev.target.closest('[data-say]'); if (p) speak(p.dataset.say, p); });
+$('#send').addEventListener('click', () => {
+  const t = $('#in').value.trim(); if (!t) return;
+  $('#in').value = '';
+  busy([$('#send')], async () => { try { await sendText(t); } catch (e) { $('#in').value = t; throw e; } });
+});
+$('#in').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('#send').click(); } });
+$('#start').addEventListener('click', () => { chat = []; drawChat(); busy([$('#start'), $('#send')], () => sendText('Hallo! Lass uns anfangen.')); });
+$('#gen').addEventListener('click', () => busy([$('#gen'), $('#commit')], async () => {
+  setStatus('Generating…');
+  const j = await api('/api/notebook', { action: 'format', messages: chat, topic: $('#topic2').value });
+  $('#md').value = j.markdown; setStatus('Review and edit the entry, then save.');
+}));
+$('#commit').addEventListener('click', () => busy([$('#gen'), $('#commit')], async () => {
+  setStatus('Saving…');
+  const j = await api('/api/notebook', { action: 'commit', markdown: $('#md').value });
+  setStatus(`Saved as ${j.path}. The site updates in about a minute.`);
+}));
 </script>
 </body>
 </html>
