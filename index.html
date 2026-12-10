@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch-Heft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f9fd; --grid:#d3dfee; --ink:#1b3f94; --margin:#e2566b;
+  --text:#1c2433; --muted:#5d6b82; --card:#ffffffd9; --line:#dbe4f0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0f1520; --grid:#1c2738; --ink:#8fb4ff; --margin:#ff7a8e;
+    --text:#e6ecf7; --muted:#97a5bd; --card:#141c2ad9; --line:#26334a; color-scheme:dark;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font:16px/1.5 "Instrument Sans",system-ui,sans-serif; color:var(--text);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.page{max-width:760px; margin:0 auto; padding:32px 16px 80px 56px; position:relative}
+.page::before{content:""; position:absolute; left:36px; top:0; bottom:0; width:2px; background:var(--margin); opacity:.75}
+h1{font:700 2.2rem/1.1 "Bricolage Grotesque",sans-serif; color:var(--ink); margin:0 0 4px}
+.sub{color:var(--muted); margin:0 0 20px}
+.bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px}
+input[type=search],select{
+  font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line);
+  border-radius:8px; padding:8px 10px; min-width:0}
+input[type=search]{flex:1 1 180px}
+.tog{display:inline-flex; gap:6px; align-items:center; background:var(--card); border:1px solid var(--line);
+  border-radius:8px; padding:7px 10px; cursor:pointer; user-select:none}
+.tog input{accent-color:var(--ink)}
+.days{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 24px}
+.days a{font-size:.85rem; color:var(--ink); background:var(--card); border:1px solid var(--line);
+  border-radius:999px; padding:3px 10px; text-decoration:none}
+.entry{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:20px}
+.entry h2{font:700 1.3rem/1.2 "Bricolage Grotesque",sans-serif; margin:0; color:var(--ink)}
+.meta{color:var(--muted); font-size:.88rem; margin:2px 0 10px}
+.group{font-weight:600; margin:14px 0 4px; color:var(--muted); font-size:.95rem}
+.row{display:grid; grid-template-columns:40px 1fr 32px; gap:10px; align-items:start; padding:8px 0; border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.ex{margin:6px 0 14px; padding:6px 0 4px; border-top:1px solid var(--line)}
+.ex .row{border-top:0; padding:5px 0}
+.row.A,.row.R{margin-left:22px; padding-left:10px !important; border-left:3px solid var(--grid) !important}
+.row.Q .de{font-weight:600}
+.row.A .de{font-weight:500}
+.row.R .de{font-style:italic; font-weight:400}
+.hideans .row:not(.Q) .de:not(.show){filter:blur(6px); cursor:pointer}
+.gnote{margin:6px 0 4px; padding:8px 12px; border-left:3px solid var(--margin); background:var(--card); color:var(--muted); font-size:.9rem; border-radius:0 8px 8px 0}
+.play,.star{border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:50%;
+  width:36px; height:36px; font-size:1rem; cursor:pointer; line-height:1}
+.play:hover,.star:hover{background:var(--line)}
+.play.on{background:var(--ink); color:var(--paper)}
+.star{border:0; width:32px; height:32px; color:var(--muted); font-size:1.15rem}
+.star.on{color:#d99a00}
+:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.de{font-size:1.15rem; font-weight:500; color:var(--ink)}
+.en{color:var(--text); margin-top:2px; cursor:pointer}
+.hide .en:not(.show){filter:blur(6px)}
+.note{color:var(--muted); font-size:.88rem; margin-top:2px}
+.empty,.warn{padding:14px; border:1px dashed var(--line); border-radius:10px; background:var(--card); color:var(--muted)}
+.warn{margin-bottom:12px}
+@media (max-width:520px){.page{padding-left:44px}.page::before{left:28px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Deutsch-Heft</h1>
+  <p class="sub" id="count">Lade Einträge…</p>
+  <div id="warn"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search German or English" aria-label="Search">
+    <select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select>
+  </div>
+  <div class="bar">
+    <label class="tog"><input type="checkbox" id="slow"> Slow audio</label>
+    <label class="tog"><input type="checkbox" id="hide"> Hide English</label>
+    <label class="tog"><input type="checkbox" id="ans"> Hide answers</label>
+    <label class="tog"><input type="checkbox" id="starred"> Starred only</label>
+  </div>
+  <nav class="days" id="days" aria-label="Days"></nav>
+  <div id="list"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data = [], voice = null, stars = new Set();
+try { stars = new Set(JSON.parse(localStorage.getItem('stars') || '[]')); } catch (e) {}
+const saveStars = () => { try { localStorage.setItem('stars', JSON.stringify([...stars])); } catch (e) {} };
+
+const canSpeak = 'speechSynthesis' in window;
+function pickVoice() {
+  if (!canSpeak) return;
+  const de = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('de'));
+  voice = de.find(v => v.lang === 'de-DE') || de[0] || null;
+  $('#warn').innerHTML = (!voice && speechSynthesis.getVoices().length)
+    ? '<div class="warn">No German voice found on this device. Install one in your system speech settings to hear pronunciation.</div>' : '';
+}
+if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+else $('#warn').innerHTML = '<div class="warn">This browser cannot play speech. Try Chrome, Edge or Safari.</div>';
+
+let activeBtn = null;
+function speak(text, btn) {
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  if (activeBtn) activeBtn.classList.remove('on');
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE';
+  if (voice) u.voice = voice;
+  u.rate = $('#slow').checked ? 0.6 : 0.95;
+  u.onend = u.onerror = () => btn.classList.remove('on');
+  btn.classList.add('on'); activeBtn = btn;
+  speechSynthesis.speak(u);
+}
+
+function matches(l, q) { return !q || (l.de + ' ' + l.en + ' ' + l.note).toLowerCase().includes(q); }
+const lineHtml = l => `
+  <div class="row ${l.k}">
+    <button class="play" data-say="${esc(l.de)}" aria-label="Listen: ${esc(l.de)}">▶</button>
+    <div>
+      <div class="de">${esc(l.de)}</div>
+      <div class="en" title="Click to reveal">${esc(l.en)}</div>
+      ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
+    </div>
+    <button class="star ${stars.has(l.de) ? 'on' : ''}" data-star="${esc(l.de)}" aria-label="Star sentence">${stars.has(l.de) ? '★' : '☆'}</button>
+  </div>`;
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), topic = $('#topic').value, only = $('#starred').checked;
+  const shown = [];
+  let total = 0;
+  for (const e of data) {
+    if (topic && e.topic !== topic) continue;
+    const groups = e.groups.map(g => ({
+      ...g,
+      exchanges: g.exchanges.filter(x => x.lines.some(l => matches(l, q)) && (!only || x.lines.some(l => stars.has(l.de))))
+    })).filter(g => g.exchanges.length);
+    if (!groups.length) continue;
+    total += groups.reduce((n, g) => n + g.exchanges.length, 0);
+    shown.push({ ...e, groups });
+  }
+  $('#count').textContent = `${total} Frage-Antwort-Paare in ${shown.length} Tagen`;
+  $('#days').innerHTML = shown.map(e => `<a href="#${esc(e.id)}">${esc(e.date)}</a>`).join('');
+  $('#list').className = ($('#hide').checked ? 'hide ' : '') + ($('#ans').checked ? 'hideans' : '');
+  $('#list').innerHTML = shown.length ? shown.map(e => `
+    <article class="entry" id="${esc(e.id)}">
+      <h2>${esc(e.title)}</h2>
+      <div class="meta">${esc(e.date)}${e.topic ? ' · ' + esc(e.topic) : ''}</div>
+      ${e.groups.map(g => `
+        ${g.title ? `<div class="group">${esc(g.title)}</div>` : ''}
+        ${g.notes.map(n => `<div class="gnote">${esc(n)}</div>`).join('')}
+        ${g.exchanges.map(x => `<div class="ex">${x.lines.map(lineHtml).join('')}</div>`).join('')}`).join('')}
+    </article>`).join('')
+    : '<div class="empty">No exchanges match. Add a file to content/ or change the filters.</div>';
+}
+
+$('#list').addEventListener('click', ev => {
+  const p = ev.target.closest('[data-say]'), s = ev.target.closest('[data-star]'), en = ev.target.closest('.en'), de = ev.target.closest('.de');
+  if (p) speak(p.dataset.say, p);
+  else if (s) {
+    const k = s.dataset.star;
+    stars.has(k) ? stars.delete(k) : stars.add(k);
+    saveStars();
+    s.classList.toggle('on'); s.textContent = stars.has(k) ? '★' : '☆';
+    if ($('#starred').checked) render();
+  } else if (en) en.classList.toggle('show');
+  else if (de) de.classList.toggle('show');
+});
+['q', 'topic', 'hide', 'ans', 'starred'].forEach(id => $('#' + id).addEventListener('input', render));
+
+fetch('data.json').then(r => r.json()).then(d => {
+  data = d;
+  const topics = [...new Set(d.map(e => e.topic).filter(Boolean))].sort();
+  $('#topic').innerHTML += topics.map(t => `<option>${esc(t)}</option>`).join('');
+  render();
+}).catch(() => { $('#count').textContent = 'Could not load data.json. Run node build.js first.'; });
+</script>
+</body>
+</html>
