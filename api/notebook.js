@@ -15,18 +15,22 @@ async function format(req, res) {
 title: <short English title>
 date: ${today()}
 topic: ${topic}
+level: <A1, A2, B1 or B2: your best estimate>
 ---
-## <group heading, German – English>
-> <optional short grammar note>
+## <topic name, German – English>
+> <optional short note>
 
 Q: <German question> | <English translation>
 A: <German answer> | <English translation> | <optional short note>
+G: <grammar rule name> | <one-sentence explanation in English> | <German example from the conversation>
+V: <German word, with article for nouns> | <English> | <optional note such as plural>
+M: <wrong German the learner wrote> | <correct German> | <short English explanation>
 
 Rules:
 - A blank line separates exchanges. Several A: lines may follow one Q: line. Use R: for a short reaction line.
-- Use ONLY sentences that occur in the conversation. Where the learner made a mistake, use the corrected German and put a short note about the correction.
-- Do not invent new sentences. Keep the German as it was said otherwise.
-- Output the markdown only, with no code fences and no commentary.`;
+- Put G:, V: and M: lines at the end of the topic, after the exchanges. Give 2-5 G: rules actually used, up to 12 V: words, and an M: line for every mistake the learner made.
+- Use ONLY sentences that occur in the conversation. In A: lines use the corrected German.
+- Do not invent new sentences. Output the markdown only, with no code fences and no commentary.`;
   const text = stripFences(await gemini({
     system, temperature: 0.2,
     contents: [{ role: 'user', parts: [{ text: transcript }] }]
@@ -79,12 +83,68 @@ async function commit(req, res) {
   res.status(200).json({ path });
 }
 
+
+const cfg = () => {
+  const repo = process.env.GITHUB_REPO, token = process.env.GITHUB_TOKEN;
+  return {
+    repo, token, ok: !!(repo && token),
+    branch: process.env.GITHUB_BRANCH || 'main',
+    dir: (process.env.GITHUB_CONTENT_DIR || 'content').replace(/^\/|\/$/g, '')
+  };
+};
+const validId = id => /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(id) && !id.includes('..');
+
+async function load(req, res) {
+  const c = cfg(); const id = String(req.body.id || '');
+  if (!c.ok) return res.status(500).json({ error: 'GITHUB_REPO and GITHUB_TOKEN must be set in Vercel.' });
+  if (!validId(id)) return res.status(400).json({ error: 'Invalid entry id' });
+  const r = await gh(`/repos/${c.repo}/contents/${c.dir}/${id}.md?ref=${encodeURIComponent(c.branch)}`, c.token);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return res.status(502).json({ error: `GitHub: ${j.message || r.status}` });
+  res.status(200).json({ markdown: Buffer.from(j.content || '', 'base64').toString('utf8'), sha: j.sha });
+}
+
+async function update(req, res) {
+  const c = cfg(); const id = String(req.body.id || '');
+  if (!c.ok) return res.status(500).json({ error: 'GITHUB_REPO and GITHUB_TOKEN must be set in Vercel.' });
+  if (!validId(id)) return res.status(400).json({ error: 'Invalid entry id' });
+  const md = String(req.body.markdown || '').replace(/\r\n/g, '\n').trim() + '\n';
+  if (md.length > 60000) return res.status(400).json({ error: 'Entry is too long.' });
+  if (!/^[QAR]:/m.test(md)) return res.status(400).json({ error: 'No Q:/A: lines found. Check the format.' });
+  const put = await gh(`/repos/${c.repo}/contents/${c.dir}/${id}.md`, c.token, {
+    method: 'PUT',
+    body: JSON.stringify({ message: `Edit ${id}.md`, content: Buffer.from(md, 'utf8').toString('base64'), sha: req.body.sha, branch: c.branch })
+  });
+  const j = await put.json().catch(() => ({}));
+  if (put.status === 409 || put.status === 422) return res.status(409).json({ error: 'This file changed since you opened it. Close the editor and open it again.' });
+  if (!put.ok) return res.status(502).json({ error: `GitHub: ${j.message || put.status}` });
+  res.status(200).json({ ok: true });
+}
+
+async function analyze(req, res) {
+  const md = String(req.body.markdown || '').slice(0, 20000);
+  if (!md.trim()) return res.status(400).json({ error: 'Nothing to analyze.' });
+  const system =
+`You receive one German study topic in this markdown format: a "## heading", optional ">" notes, then Q:/A:/R: lines (German | English | note).
+Return the SAME topic with every existing line unchanged, and append at the end:
+> Level: <A1, A2, B1 or B2>   (only if there is no "Level:" note yet)
+G: <rule name> | <one-sentence English explanation> | <German example taken from the text>   (2 to 5 rules actually used)
+V: <German word, with article for nouns> | <English> | <short note, e.g. plural>   (up to 12 useful words from the text)
+M: <wrong German> | <correct German> | <short English explanation>   (only where a note says something was corrected)
+Keep any existing G:, V: or M: lines and do not duplicate them. Output markdown only, with no code fences and no commentary.`;
+  const text = stripFences(await gemini({ system, temperature: 0.2, contents: [{ role: 'user', parts: [{ text: md }] }] }));
+  res.status(200).json({ markdown: text });
+}
+
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
   try {
     const action = req.body && req.body.action;
     if (action === 'format') return await format(req, res);
     if (action === 'commit') return await commit(req, res);
+    if (action === 'load') return await load(req, res);
+    if (action === 'analyze') return await analyze(req, res);
+    if (action === 'update') return await update(req, res);
     res.status(400).json({ error: 'Unknown action' });
   } catch (e) {
     res.status(500).json({ error: e.message });
