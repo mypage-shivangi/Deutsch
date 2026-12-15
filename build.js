@@ -13,29 +13,45 @@ function parse(file, raw) {
     });
     body = raw.slice(m[0].length);
   }
-  // groups -> exchanges (separated by blank lines) -> lines tagged Q: / A: / R:
+  const isLevel = s => /^[ABC][12]\b/i.test(s || '');
+  const baseLevel = meta.level || (isLevel(meta.topic) ? meta.topic : '');
+  const mk = title => ({ title, notes: [], level: '', grammar: [], vocab: [], mistakes: [], exchanges: [] });
   let ex = { lines: [] };
-  let cur = { title: '', notes: [], exchanges: [ex] };
+  let cur = mk('');
+  cur.exchanges.push(ex);
   const groups = [cur];
+  const addMistake = (wrong, correct, why, sentence) => {
+    if (wrong && correct && wrong !== correct && !cur.mistakes.some(x => x.wrong === wrong && x.correct === correct))
+      cur.mistakes.push({ wrong, correct, why: why || '', sentence: sentence || '' });
+  };
   for (const line of body.split(/\r?\n/)) {
     const t = line.trim();
     if (!t) { if (ex.lines.length) { ex = { lines: [] }; cur.exchanges.push(ex); } continue; }
-    if (t.startsWith('##')) {
-      cur = { title: t.replace(/^#+\s*/, ''), notes: [], exchanges: [] };
-      ex = { lines: [] }; cur.exchanges.push(ex); groups.push(cur); continue;
+    if (t.startsWith('##')) { cur = mk(t.replace(/^#+\s*/, '')); ex = { lines: [] }; cur.exchanges.push(ex); groups.push(cur); continue; }
+    if (t.startsWith('>')) {
+      const n = t.replace(/^>\s*/, ''); let mm;
+      if ((mm = n.match(/^Level:\s*(.+)$/i))) cur.level = mm[1].trim();
+      else if ((mm = n.match(/^Grammar:\s*(.+)$/i))) cur.grammar.push({ rule: '', text: mm[1].trim(), example: '' });
+      else cur.notes.push(n);
+      continue;
     }
-    if (t.startsWith('>')) { cur.notes.push(t.replace(/^>\s*/, '')); continue; }
-    const k = (t.match(/^([QAR]):\s*/) || [null, 'A'])[1];
-    const p = t.replace(/^[QAR]:\s*/, '').split('|').map(s => s.trim());
-    if (p[0]) ex.lines.push({ k, de: p[0], en: p[1] || '', note: p[2] || '' });
+    const k = (t.match(/^([QARGVM]):\s*/) || [null, 'A'])[1];
+    const p = t.replace(/^[QARGVM]:\s*/, '').split('|').map(s => s.trim());
+    if (k === 'G') { if (p[0]) cur.grammar.push({ rule: p[0], text: p[1] || '', example: p[2] || '' }); continue; }
+    if (k === 'V') { if (p[0]) cur.vocab.push({ de: p[0], en: p[1] || '', note: p[2] || '' }); continue; }
+    if (k === 'M') { addMistake(p[0], p[1], p[2], ''); continue; }
+    if (p[0]) {
+      ex.lines.push({ k, de: p[0], en: p[1] || '', note: p[2] || '' });
+      for (const mm of (p[2] || '').matchAll(/["“„]([^"”“]+)["”“]\s+corrected to\s+["“„]([^"”“]+)["”“]/g)) addMistake(mm[1], mm[2], '', p[0]);
+    }
   }
-  groups.forEach(g => { g.exchanges = g.exchanges.filter(e => e.lines.length); });
+  groups.forEach(g => { g.exchanges = g.exchanges.filter(e => e.lines.length); g.level = g.level || baseLevel; });
   return {
     id: file.replace(/\.md$/, ''),
     title: meta.title || file,
     date: meta.date || file.slice(0, 10),
     topic: meta.topic || '',
-    groups: groups.filter(g => g.exchanges.length)
+    groups: groups.filter(g => g.exchanges.length || g.grammar.length || g.vocab.length || g.mistakes.length)
   };
 }
 
