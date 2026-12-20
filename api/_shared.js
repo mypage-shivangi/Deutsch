@@ -3,9 +3,9 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest();
 
 // 'ok' | 'bad' | 'not-configured'
 function authorized(pass) {
-  const secret = process.env.APP_PASSPHRASE;
+  const secret = (process.env.APP_PASSPHRASE || '').trim();
   if (!secret) return 'not-configured';
-  return crypto.timingSafeEqual(sha(pass || ''), sha(secret)) ? 'ok' : 'bad';
+  return crypto.timingSafeEqual(sha(String(pass || '').trim()), sha(secret)) ? 'ok' : 'bad';
 }
 
 function guard(req, res) {
