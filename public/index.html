@@ -93,6 +93,26 @@ dialog::backdrop{background:#0b102099}
 .mis .right .play{width:36px;height:36px;margin:2px 0 0 -6px}
 .why{margin:6px 2px 0;color:var(--muted);font-size:.9rem}.ctx{margin:10px 2px 0;font-size:.85rem;color:var(--muted)}
 .mitem{padding:12px 0;border-top:1px solid var(--line)}.mitem:first-of-type{border-top:0;padding-top:0}
+.lblrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.lblrow .lbl{margin:0}
+.mbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;background:var(--soft);border-radius:14px;font-weight:600}.mbar span{flex:1;min-width:120px}
+.btn.sm{min-height:40px;padding:0 14px;font-size:.9rem}
+.btn.danger{background:#c2410c;border-color:#c2410c;color:#fff}.btn.ghost.danger{background:transparent;color:#c2410c;border-color:var(--line)}
+.bact{flex-wrap:wrap}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}.vl{font-size:.8rem;font-weight:600;color:var(--muted);margin-right:4px}
+.vb{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;color:var(--text)}
+.vb[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}.vb.miss{border-style:dashed;color:var(--muted)}
+.tile.mg::after{content:"⇄";position:absolute;bottom:12px;right:12px;color:var(--muted)}.tile:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.8rem;line-height:1.1}.stat span{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px}.stat small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.ins{list-style:none;margin:0;padding:0}.ins li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ins li:first-child{border-top:0;padding-top:0}
+.ins .ic{flex:none;width:24px;text-align:center;font-weight:700}.up{color:#15803d}.dn{color:#c2410c}.fl{color:var(--muted)}
+.chart{width:100%;height:auto;display:block}.chart text{fill:var(--muted);font-size:9px}.chart .gr{stroke:var(--line)}.chart .bd{stroke:var(--line);stroke-dasharray:3 3}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.chart .dt{fill:var(--accent)}.chart .br{fill:var(--accent)}
+.cap{margin:0 0 6px;color:var(--muted);font-size:.88rem}.panel h3{margin:0 0 4px;font-size:1rem}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:.85rem}.tbl th,.tbl td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child,.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.review{margin-top:12px;padding:14px;border-radius:14px;background:var(--soft)}.review ul{margin:6px 0;padding-left:20px}
+@media (max-width:700px){.stats{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){
   .seg{position:fixed;left:0;right:0;bottom:0;z-index:6;border-radius:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);display:flex}
   .seg button{flex:1;flex-direction:column;gap:0;min-height:54px;padding:0 2px;font-size:.7rem;border-radius:10px}
@@ -109,6 +129,7 @@ dialog::backdrop{background:#0b102099}
     <button role="tab" id="t-gram" aria-controls="v-gram" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true">📐</span><span>Grammar</span></button>
     <button role="tab" id="t-vocab" aria-controls="v-vocab" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true">🔤</span><span>Vocab</span></button>
     <button role="tab" id="t-mist" aria-controls="v-mist" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true">⚠️</span><span>Mistakes</span></button>
+    <button role="tab" id="t-prog" aria-controls="v-prog" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true">📈</span><span>Progress</span></button>
     <button role="tab" id="t-chat" aria-controls="v-chat" aria-selected="false" tabindex="-1"><span class="ti" aria-hidden="true">💬</span><span>New chat</span></button>
   </nav>
 </div></header>
@@ -116,7 +137,8 @@ dialog::backdrop{background:#0b102099}
 <section id="v-nb" role="tabpanel" aria-labelledby="t-nb">
   <div class="search"><input type="search" id="q" placeholder="Search all dialogues in German or English" aria-label="Search dialogues"></div>
   <div id="warn"></div>
-  <h2 class="lbl" id="count">Topics</h2>
+  <div class="lblrow"><h2 class="lbl" id="count">Topics</h2><button class="btn ghost sm" id="mergeBtn" hidden>⇄ Merge topics</button></div>
+  <div class="mbar" id="mbar" hidden role="region" aria-label="Merge topics"><span id="mcount">0 selected</span><button class="btn" id="mdo" disabled>Merge…</button><button class="btn ghost" id="mcancel">Cancel</button></div>
   <div class="tiles" id="tiles" role="group" aria-labelledby="count"></div>
   <div class="tools" role="group" aria-label="Study options">
     <label class="chip"><input type="checkbox" id="slow">Slow audio</label>
@@ -130,6 +152,7 @@ dialog::backdrop{background:#0b102099}
 <section id="v-vocab" role="tabpanel" aria-labelledby="t-vocab" hidden>
   <div class="search"><input type="search" id="vq" placeholder="Search words" aria-label="Search vocabulary"></div><div id="vocab"></div></section>
 <section id="v-mist" role="tabpanel" aria-labelledby="t-mist" hidden><h2 class="lbl">Your mistakes and the correct versions</h2><div id="mist"></div></section>
+<section id="v-prog" role="tabpanel" aria-labelledby="t-prog" hidden><div id="prog"></div></section>
 <section id="v-chat" role="tabpanel" aria-labelledby="t-chat" hidden>
   <div class="panel">
     <h2>1. Chat in German</h2>
@@ -157,17 +180,26 @@ dialog::backdrop{background:#0b102099}
   <div class="status" id="estatus" role="status"></div>
   <div class="row" style="margin:8px 0 0"><button class="btn" id="esave">Save changes</button><button class="btn ghost" id="eana">✨ Analyze with Gemini</button><button class="btn ghost" id="eload">Reload</button><button class="btn ghost" id="eclose">Close</button></div>
 </dialog>
+<dialog id="mdlg" aria-labelledby="mtitle"><h2 id="mtitle" style="margin:0 0 8px">Merge topics</h2><p class="status" style="margin:0 0 12px">Your original topics stay untouched. You can unmerge at any time.</p>
+  <label class="field"><span>Name of the merged topic</span><input type="text" id="mname"></label>
+  <label class="field" style="margin-top:12px"><span>Passphrase</span><input type="password" id="mpass" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <div class="status" id="mstatus" role="status"></div><div class="row" style="margin:8px 0 0"><button class="btn" id="msave">Merge</button><button class="btn ghost" id="mclose">Cancel</button></div></dialog>
+<dialog id="cdlg" aria-labelledby="ctitle"><h2 id="ctitle" style="margin:0 0 8px"></h2><p id="cmsg" class="status" style="margin:0 0 12px"></p>
+  <label class="field"><span>Passphrase</span><input type="password" id="cpass" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <div class="status" id="cstatus" role="status"></div><div class="row" style="margin:8px 0 0"><button class="btn" id="cok"></button><button class="btn ghost" id="ccancel">Cancel</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data = [], topics = [], sel = '', voice = null, stars = new Set(), passMem = '';
+let data = [], topics = [], sel = '', voice = null, stars = new Set(), passMem = '', merges = [], ver = {}, mergeMode = false, picks = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem('stars') || '[]')); } catch (e) {}
 const saveStars = () => { try { localStorage.setItem('stars', JSON.stringify([...stars])); } catch (e) {} };
 const getPass = () => { try { return localStorage.getItem('pp') || passMem; } catch (e) { return passMem; } };
 const setPass = v => { passMem = v.trim(); try { localStorage.setItem('pp', passMem); } catch (e) {} };
-$('#pass').value = $('#epass').value = getPass();
-['#pass', '#epass'].forEach(id => $(id).addEventListener('input', e => { setPass(e.target.value); $('#pass').value = $('#epass').value = e.target.value; }));
+const PASSIN = ['#pass', '#epass', '#cpass', '#mpass'];
+const syncPass = v => PASSIN.forEach(id => $(id).value = v);
+syncPass(getPass());
+PASSIN.forEach(id => $(id).addEventListener('input', e => { setPass(e.target.value); syncPass(getPass()); }));
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 5000); };
 
 // ---------- speech ----------
@@ -196,12 +228,26 @@ function splitTitle(t) {
   const c = t.replace(/^\d+\.\s*/, '').trim(), p = c.split(/\s[–—-]\s/);
   return p.length > 1 ? { de: p[0].trim(), en: p.slice(1).join(' – ').trim() } : { de: '', en: c };
 }
+const LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], VLV = ['B1', 'B2', 'C1', 'C2'];
+const levelRange = ls => {
+  const a = ls.flatMap(l => (String(l).match(/[ABC][12]/gi) || []).map(x => x.toUpperCase())).filter(x => LV.includes(x)).sort((x, y) => LV.indexOf(x) - LV.indexOf(y));
+  return !a.length ? '' : a[0] === a[a.length - 1] ? a[0] : `${a[0]}–${a[a.length - 1]}`;
+};
 function buildTopics() {
-  topics = [];
+  const base = [];
   data.forEach(e => e.groups.forEach((g, i) => {
     const t = splitTitle(g.title || e.title);
-    topics.push({ key: e.id + '#' + i, entryId: e.id, raw: g.title, en: t.en, de: t.de, notes: g.notes, exchanges: g.exchanges, level: g.level || '', grammar: g.grammar || [], vocab: g.vocab || [], mistakes: g.mistakes || [] });
+    base.push({ key: e.id + '#' + (g.title || '#' + i), entryId: e.id, raw: g.title, en: t.en, de: t.de, notes: g.notes || [], exchanges: g.exchanges || [], level: g.level || '', grammar: g.grammar || [], vocab: g.vocab || [], mistakes: g.mistakes || [], versions: g.versions || {} });
   }));
+  const used = new Set(); topics = [];
+  base.forEach(t => {
+    const m = merges.find(x => x.members.includes(t.key));
+    if (!m) { topics.push(t); return; }
+    if (used.has(m.id)) return; used.add(m.id);
+    const ms = m.members.map(k => base.find(b => b.key === k)).filter(Boolean), versions = {};
+    VLV.forEach(l => { const x = ms.flatMap(s => s.versions[l] || []); if (x.length) versions[l] = x; });
+    topics.push({ key: m.id, merged: true, mergeId: m.id, entryId: '', raw: '', en: m.name, de: '', sources: ms.map(s => s.en), notes: ms.flatMap(s => s.notes), exchanges: ms.flatMap(s => s.exchanges), level: levelRange(ms.map(s => s.level)), grammar: ms.flatMap(s => s.grammar), vocab: ms.flatMap(s => s.vocab), mistakes: ms.flatMap(s => s.mistakes), versions });
+  });
 }
 const matches = (l, q) => !q || (l.de + ' ' + l.en + ' ' + l.note).toLowerCase().includes(q);
 const lineHtml = l => `<div class="bub ${l.k === 'A' ? 'a' : 'q'} ${l.k === 'R' ? 'r' : ''}">
@@ -214,16 +260,25 @@ function render() {
   const q = $('#q').value.trim().toLowerCase(), only = $('#starred').checked, searching = !!(q || only);
   const total = topics.reduce((n, t) => n + t.exchanges.length, 0);
   $('#count').textContent = topics.length ? `Topics · ${topics.length}` : 'Topics';
-  $('#tiles').innerHTML = topics.length ? `<button class="tile" data-sel="all" aria-pressed="${sel === 'all'}"><span class="ico" aria-hidden="true">📚</span><b>All topics</b><span class="cnt">${total} exchanges</span></button>` +
-    topics.map(t => `<button class="tile" data-sel="${esc(t.key)}" aria-pressed="${sel === t.key}">${t.level ? `<span class="lvl">${esc(t.level)}</span>` : ''}<span class="ico" aria-hidden="true">${iconFor(t.en + ' ' + t.de)}</span><b>${esc(t.en)}</b>${t.de ? `<small lang="de">${esc(t.de)}</small>` : ''}<span class="cnt">${t.exchanges.length} exchange${t.exchanges.length === 1 ? '' : 's'}</span></button>`).join('') : '';
+  const tile = t => {
+    const pk = mergeMode ? picks.has(t.key) : sel === t.key, n = t.exchanges.length;
+    return `<button class="tile${t.merged ? ' mg' : ''}" data-sel="${esc(t.key)}" aria-pressed="${pk}"${mergeMode && t.merged ? ' disabled' : ''}>${t.level ? `<span class="lvl">${esc(t.level)}</span>` : ''}<span class="ico" aria-hidden="true">${iconFor(t.en + ' ' + t.de)}</span><b>${esc(t.en)}</b>${t.de ? `<small lang="de">${esc(t.de)}</small>` : ''}<span class="cnt">${mergeMode ? (pk ? '✓ Selected' : t.merged ? 'Already merged' : 'Tap to select') : `${n} exchange${n === 1 ? '' : 's'}${t.merged ? ' · merged' : ''}`}</span></button>`;
+  };
+  $('#tiles').innerHTML = topics.length ? (mergeMode ? '' : `<button class="tile" data-sel="all" aria-pressed="${sel === 'all'}"><span class="ico" aria-hidden="true">📚</span><b>All topics</b><span class="cnt">${total} exchanges</span></button>`) + topics.map(tile).join('') : '';
+  $('#mbar').hidden = !mergeMode; $('#mergeBtn').hidden = mergeMode || topics.filter(t => !t.merged).length < 2;
+  $('#mcount').textContent = `${picks.size} selected`; $('#mdo').disabled = picks.size < 2; $('#out').hidden = mergeMode;
   const show = (searching || sel === 'all') ? topics : topics.filter(t => t.key === sel);
   const blocks = show.map(t => {
-    const ex = t.exchanges.filter(x => x.lines.some(l => matches(l, q)) && (!only || x.lines.some(l => stars.has(l.de))));
-    if (!ex.length) return '';
-    return `<article class="block"><div class="bhead"><span class="ico" aria-hidden="true">${iconFor(t.en + ' ' + t.de)}</span><div><h3>${esc(t.en)} ${t.level ? `<span class="lvl">${esc(t.level)}</span>` : ''}</h3>${t.de ? `<p lang="de">${esc(t.de)}</p>` : ''}</div>
-      <div class="bact"><button class="btn" data-playall="${esc(t.key)}" aria-pressed="false">▶ Play all</button><button class="btn ghost" data-edit="${esc(t.key)}" aria-label="Edit ${esc(t.en)}">✎ Edit</button></div></div>
-      ${t.notes.map(n => `<p class="gnote">${esc(n)}</p>`).join('')}
-      ${ex.map(x => `<div class="ex">${x.lines.map(lineHtml).join('')}</div>`).join('')}</article>`;
+    const cv = ver[t.key] || 'Original', list = cv === 'Original' ? t.exchanges : (t.versions[cv] || null);
+    const ex = list ? list.filter(x => x.lines.some(l => matches(l, q)) && (!only || x.lines.some(l => stars.has(l.de)))) : [];
+    if (list ? !ex.length : searching) return '';
+    const vbar = `<div class="vbar" role="group" aria-label="Version of ${esc(t.en)}"><span class="vl">Version</span>${['Original', ...VLV].map(v => { const miss = v !== 'Original' && !t.versions[v]; return `<button class="vb${miss ? ' miss' : ''}" data-ver="${v}" data-tk="${esc(t.key)}" aria-pressed="${v === cv}"${miss ? ' title="Not created yet"' : ''}>${v}</button>`; }).join('')}</div>`;
+    const acts = t.merged ? `<button class="btn ghost" data-unmerge="${esc(t.mergeId)}">⇄ Unmerge</button>`
+      : `<button class="btn ghost" data-edit="${esc(t.key)}" aria-label="Edit ${esc(t.en)}">✎ Edit</button><button class="btn ghost danger" data-del="${esc(t.key)}" aria-label="Delete ${esc(t.en)}">🗑 Delete</button>`;
+    const body = list ? `${t.notes.map(n => `<p class="gnote">${esc(n)}</p>`).join('')}${ex.map(x => `<div class="ex">${x.lines.map(lineHtml).join('')}</div>`).join('')}`
+      : `<div class="empty">${t.merged ? `No ${cv} version exists for these topics. Unmerge to create versions.` : `No ${cv} version yet. Gemini rewrites this dialogue at ${cv} level (same situation, richer language) and saves it next to the original.<br><br><button class="btn" data-genver="${cv}" data-tk="${esc(t.key)}">Generate ${cv} version</button>`}</div>`;
+    return `<article class="block"><div class="bhead"><span class="ico" aria-hidden="true">${iconFor(t.en + ' ' + t.de)}</span><div><h3>${esc(t.en)} ${t.level ? `<span class="lvl">${esc(t.level)}</span>` : ''}</h3>${t.merged ? `<p>Merged from: ${esc(t.sources.join(', '))}</p>` : t.de ? `<p lang="de">${esc(t.de)}</p>` : ''}</div>
+      <div class="bact"><button class="btn" data-playall="${esc(t.key)}" aria-pressed="false">▶ Play all</button>${acts}</div></div>${vbar}${body}</article>`;
   }).join('');
   $('#out').className = ($('#hide').checked ? 'hide-en ' : '') + ($('#ans').checked ? 'hide-ans' : '');
   $('#out').innerHTML = !topics.length ? '<div class="empty">No topics yet. Start a new chat to create your first one.</div>'
@@ -241,6 +296,7 @@ function renderOthers() {
   $('#vocab').innerHTML = v.length ? v.map(({ t, items }) => `<article class="block">${head(t)}${items.map(w => `<div class="vrow">${playBtn(w.de)}<div><div class="de" lang="de">${esc(w.de)}</div><small>${esc(w.en)}${w.note ? ' · ' + esc(w.note) : ''}</small></div></div>`).join('')}</article>`).join('') : (vq ? '<div class="empty">No words match.</div>' : hint('vocabulary'));
   const m = topics.filter(t => t.mistakes.length);
   $('#mist').innerHTML = m.length ? m.map(t => `<article class="block">${head(t)}${t.mistakes.map(x => `<div class="mitem"><div class="mis"><div class="wrong"><span class="tag">✗ Wrong</span><div class="de" lang="de">${esc(x.wrong)}</div></div><div class="right"><span class="tag">✓ Correct</span><div class="de" lang="de">${esc(x.correct)}</div>${playBtn(x.correct)}</div></div>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${x.sentence ? `<p class="ctx" lang="de">In: ${esc(x.sentence)}</p>` : ''}</div>`).join('')}</article>`).join('') : hint('mistakes');
+  renderProgress();
 }
 $('#vq').addEventListener('input', renderOthers);
 let playing = null;
@@ -273,20 +329,127 @@ $('main').addEventListener('click', ev => {
   const p = ev.target.closest('[data-say]'), pa = ev.target.closest('[data-playall]');
   if (p) speak(p.dataset.say, p); else if (pa) playAll(pa);
 });
-$('#tiles').addEventListener('click', ev => { const b = ev.target.closest('[data-sel]'); if (b) { sel = sel === b.dataset.sel ? '' : b.dataset.sel; render(); if (sel) $('#out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } });
+$('#tiles').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-sel]'); if (!b || b.disabled) return;
+  const k = b.dataset.sel;
+  if (mergeMode) { picks.has(k) ? picks.delete(k) : picks.add(k); render(); const n = [...$('#tiles').children].find(x => x.dataset.sel === k); if (n) n.focus(); return; }
+  sel = sel === k ? '' : k; render();
+  if (sel) $('#out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
 $('#out').addEventListener('click', ev => {
-  const s = ev.target.closest('[data-star]'), ed = ev.target.closest('[data-edit]');
-  if (s) { const k = s.dataset.star; stars.has(k) ? stars.delete(k) : stars.add(k); saveStars(); s.setAttribute('aria-pressed', stars.has(k)); s.textContent = stars.has(k) ? '★' : '☆'; if ($('#starred').checked) render(); }
+  const s = ev.target.closest('[data-star]'), ed = ev.target.closest('[data-edit]'), vb = ev.target.closest('[data-ver]'), gv = ev.target.closest('[data-genver]'), um = ev.target.closest('[data-unmerge]'), dl = ev.target.closest('[data-del]');
+  if (vb) { ver[vb.dataset.tk] = vb.dataset.ver; render(); }
+  else if (gv) genVersion(topics.find(t => t.key === gv.dataset.tk), gv.dataset.genver);
+  else if (um) unmerge(um.dataset.unmerge);
+  else if (dl) delTopic(topics.find(t => t.key === dl.dataset.del));
+  else if (s) { const k = s.dataset.star; stars.has(k) ? stars.delete(k) : stars.add(k); saveStars(); s.setAttribute('aria-pressed', stars.has(k)); s.textContent = stars.has(k) ? '★' : '☆'; if ($('#starred').checked) render(); }
   else if (ed) openEdit(topics.find(t => t.key === ed.dataset.edit));
   else { const el = ev.target.closest('.en, .de'); if (el) el.classList.toggle('show'); }
 });
 ['q', 'hide', 'ans', 'starred'].forEach(id => $('#' + id).addEventListener('input', render));
 function loadData() {
   $('#out').innerHTML = '<div class="empty">Loading…</div>';
-  fetch('data.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { data = d; buildTopics(); render(); })
+  Promise.all([fetch('data.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('merges.json').then(r => r.ok ? r.json() : []).catch(() => [])])
+    .then(([d, m]) => { data = d; merges = Array.isArray(m) ? m : []; buildTopics(); render(); })
     .catch(() => { $('#out').innerHTML = '<div class="empty">Could not load your topics. <button class="btn ghost" id="retry">Try again</button></div>'; $('#retry').onclick = loadData; });
 }
 loadData();
+
+// ---------- progress ----------
+const SUB = /\b(weil|dass|daß|wenn|ob|obwohl|damit|während|bevor|nachdem|falls|sodass|indem)\b/i, REL = /,\s*(der|die|das|den|dem|dessen|welche\w*)\s/i;
+const PAST = /\b(habe|hast|hat|haben|habt|bin|bist|ist|sind|seid)\b[^.!?]*\bge\w+(t|en)\b|\b(war|warst|waren|wart|hatte|hattest|hatten|konnte|wollte|musste)\b/i;
+const KONJ = /\b(würde|würdest|würden|hätte|hättest|hätten|wäre|wärst|wären|könnte|könntest|könnten|dürfte|müsste|müssten)\b|\b(wird|wurde|werden|wurden)\b[^.!?]*\bge\w+(t|en)\b/i;
+const wordsOf = s => s.toLowerCase().match(/[a-zäöüß]{2,}/g) || [];
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const r1 = v => Math.round(v * 10) / 10;
+const levelOf = sc => sc < 20 ? 'A1' : sc < 38 ? 'A2' : sc < 56 ? 'B1' : sc < 74 ? 'B2' : 'B2+';
+function cscore(A) {
+  if (!A.length) return null;
+  const n = A.length, share = f => A.filter(f).length / n, avg = A.reduce((a, s) => a + wordsOf(s).length, 0) / n;
+  return Math.round(Math.min(avg / 14, 1) * 40 + share(s => SUB.test(s) || REL.test(s)) * 25 + share(s => PAST.test(s)) * 15 + Math.min(share(s => KONJ.test(s)) * 2, 1) * 20);
+}
+function sessions() {
+  const seen = new Set();
+  return [...data].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)).map(e => {
+    const A = [], mis = [], voc = [], gr = [];
+    e.groups.forEach(g => { g.exchanges.forEach(x => x.lines.forEach(l => { if (l.k === 'A') A.push(l.de); })); mis.push(...(g.mistakes || [])); voc.push(...(g.vocab || [])); gr.push(...(g.grammar || [])); });
+    const ws = A.flatMap(wordsOf), fresh = [...new Set(ws)].filter(w => !seen.has(w)); fresh.forEach(w => seen.add(w));
+    return { id: e.id, title: e.title, date: e.date, n: A.length, mis: mis.length, mistakes: mis, rate: A.length ? mis.length / A.length * 10 : null, newW: fresh.length, total: seen.size, avg: A.length ? ws.length / A.length : 0, score: cscore(A), A };
+  });
+}
+function streakOf(dates) {
+  const set = new Set(dates), day = d => d.toLocaleDateString('sv-SE'); let d = new Date(), n = 0;
+  if (!set.has(day(d))) d.setDate(d.getDate() - 1);
+  while (set.has(day(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function chart(vals, labels, o) {
+  const W = 320, H = 150, l = 34, r = o.bands ? 26 : 10, t = 10, b = 24, n = vals.length;
+  const max = o.max ?? Math.max(1, ...vals) * 1.2, min = o.min ?? 0;
+  const x = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), y = v => H - b - (v - min) / (max - min) * (H - t - b);
+  const bw = Math.min(28, (W - l - r) / n * 0.6);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title)}: ${vals.map((v, i) => labels[i] + ' ' + r1(v)).join(', ')}">`;
+  [0, 0.5, 1].forEach(f => { const v = min + (max - min) * f; s += `<line class="gr" x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}"/><text x="${l - 4}" y="${y(v) + 3}" text-anchor="end">${r1(v)}</text>`; });
+  (o.bands || []).forEach(([v, nm]) => { s += `<line class="bd" x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - r + 3}" y="${y(v) + 3}">${nm}</text>`; });
+  if (o.bar) vals.forEach((v, i) => s += `<rect class="br" x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(1, y(min) - y(v))}" rx="3"/>`);
+  else s += `<polyline class="ln" points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` + vals.map((v, i) => `<circle class="dt" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`).join('');
+  s += `<text x="${x(0)}" y="${H - 6}" text-anchor="${n === 1 ? 'middle' : 'start'}">${labels[0]}</text>`;
+  if (n > 1) s += `<text x="${x(n - 1)}" y="${H - 6}" text-anchor="end">${labels[n - 1]}</text>`;
+  return s + '</svg>';
+}
+const dlabel = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+const mdLite = t => { let out = '', ul = false; for (const raw of String(t).split('\n')) { const l = esc(raw.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'), li = /^[-*•]\s+/.test(l); if (li && !ul) { out += '<ul>'; ul = true; } if (!li && ul) { out += '</ul>'; ul = false; } out += li ? `<li>${l.replace(/^[-*•]\s+/, '')}</li>` : (l ? `<p>${l}</p>` : ''); } return out + (ul ? '</ul>' : ''); };
+let lastReviewHtml = '', lastStats = null;
+function renderProgress() {
+  const all = sessions(), S = all.filter(s => s.n > 0), el = $('#prog');
+  if (!S.length) { el.innerHTML = '<div class="empty">No practice sessions yet. Save a chat in New chat and your progress will appear here.</div>'; return; }
+  const days = [...new Set(data.map(e => e.date))], streak = streakOf(days), last = S[S.length - 1];
+  const k = Math.max(1, Math.min(3, Math.floor(S.length / 2))), E = S.slice(0, k), L = S.slice(-k), few = S.length < 6;
+  const totMis = S.reduce((a, s) => a + s.mis, 0), totN = S.reduce((a, s) => a + s.n, 0);
+  const eR = mean(E.map(s => s.rate)), lR = mean(L.map(s => s.rate)), eC = mean(E.map(s => s.score)), lC = mean(L.map(s => s.score));
+  const eW = mean(E.map(s => s.avg)), lW = mean(L.map(s => s.avg)), eN = mean(E.map(s => s.newW)), lN = mean(L.map(s => s.newW));
+  const lvlNow = levelOf(mean(S.slice(-3).map(s => s.score)));
+  const verdict = (d, good) => Math.abs(d) < 0.1 ? ['→', 'fl', 'about the same'] : (d > 0) === good ? ['▲', 'up', 'better'] : ['▼', 'dn', 'worse'];
+  const ins = [];
+  if (S.length < 2) ins.push(['→', 'fl', 'Practise in at least two sessions to see trends.']);
+  else {
+    if (totMis) { const [i, c, w] = verdict((lR - eR) / Math.max(eR, 0.5), false); ins.push([i, c, `<b>Mistakes per 10 sentences:</b> ${r1(eR)} → ${r1(lR)} (${w}).`]); }
+    else ins.push(['→', 'fl', '<b>Mistakes:</b> none are recorded yet, so this trend cannot be measured. They appear when a saved chat has corrections or you use Analyze with Gemini.']);
+    { const d = lC - eC, [i, c, w] = Math.abs(d) < 4 ? ['→', 'fl', 'about the same'] : d > 0 ? ['▲', 'up', 'better'] : ['▼', 'dn', 'worse']; ins.push([i, c, `<b>Sentence complexity:</b> ${Math.round(eC)} → ${Math.round(lC)} out of 100 (${w}).`]); }
+    { const [i, c, w] = verdict((lW - eW) / Math.max(eW, 1), true); ins.push([i, c, `<b>Words per answer sentence:</b> ${r1(eW)} → ${r1(lW)} (${w}).`]); }
+    { const [i, c, w] = verdict((lN - eN) / Math.max(eN, 1), true); ins.push([i, c, `<b>New words used per session:</b> ${r1(eN)} → ${r1(lN)} (${w}). You have used ${last.total} different words in total.`]); }
+  }
+  const rec = {}; S.forEach(s => s.mistakes.forEach(m => { const key = m.wrong.toLowerCase() + '→' + m.correct.toLowerCase(); (rec[key] = rec[key] || { m, n: 0 }).n++; }));
+  const rep = Object.values(rec).filter(x => x.n > 1).sort((a, b) => b.n - a.n).slice(0, 5);
+  const RS = S.filter(s => s.rate !== null);
+  lastStats = { sessions: S.length, practiceDays: days.length, streak, mistakesPer10: [r1(eR), r1(lR)], complexity: [Math.round(eC), Math.round(lC)], wordsPerSentence: [r1(eW), r1(lW)], uniqueWordsUsed: last.total, mistakesRecorded: totMis, sentences: totN, estimatedLevelNow: lvlNow };
+  lastStats.early = E.flatMap(s => s.A).slice(0, 15); lastStats.late = L.flatMap(s => s.A).slice(-15);
+  $('#prog').innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${days.length}</b><span>Practice days</span><small>Streak: ${streak} day${streak === 1 ? '' : 's'}</small></div>
+      <div class="stat"><b>${last.total}</b><span>Different words used</span><small>${totN} answer sentences</small></div>
+      <div class="stat"><b>${totMis ? r1(lR) : '–'}</b><span>Mistakes per 10 sentences</span><small>${totMis ? 'recent sessions' : 'none recorded yet'}</small></div>
+      <div class="stat"><b>${lvlNow}</b><span>Estimated level</span><small>from sentence structure</small></div>
+    </div>
+    <div class="panel"><h2>Is it improving?</h2><ul class="ins">${ins.map(([i, c, t]) => `<li><span class="ic ${c}" aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>
+      ${few ? `<p class="cap" style="margin:10px 0 0">Based on only ${S.length} session${S.length === 1 ? '' : 's'}: treat this as a rough guide.</p>` : ''}</div>
+    <div class="panel"><h3>Mistakes per 10 sentences</h3><p class="cap">Lower is better. Only mistakes that were recorded are counted.</p>${RS.length ? chart(RS.map(s => s.rate), RS.map(s => dlabel(s.date)), { bar: 1, title: 'Mistakes per 10 sentences' }) : ''}</div>
+    <div class="panel"><h3>Different words you have used</h3><p class="cap">Running total of unique German words in your answers.</p>${chart(S.map(s => s.total), S.map(s => dlabel(s.date)), { title: 'Unique words used' })}</div>
+    <div class="panel"><h3>Sentence complexity</h3><p class="cap">Score out of 100 from sentence length, subordinate clauses, past tense and Konjunktiv or passive. Dashed lines mark the estimated level; a text-based score cannot tell C1 from B2, so it stops at B2+.</p>${chart(S.map(s => s.score), S.map(s => dlabel(s.date)), { min: 0, max: 100, bands: [[20, 'A2'], [38, 'B1'], [56, 'B2'], [74, 'B2+']], title: 'Complexity score' })}</div>
+    <div class="panel"><h3>Mistakes that keep coming back</h3>${rep.length ? `<ul class="ins">${rep.map(x => `<li><span class="ic dn" aria-hidden="true">${x.n}×</span><span lang="de"><s>${esc(x.m.wrong)}</s> → <b>${esc(x.m.correct)}</b></span></li>`).join('')}</ul>` : '<p class="cap" style="margin:0">No repeated mistakes so far.</p>'}</div>
+    <div class="panel"><h3>Coach review (Gemini)</h3><p class="cap">An honest AI opinion on your earliest versus recent sentences. It is an estimate, not an exam result.</p>
+      <label class="field" style="margin-bottom:10px"><span>Passphrase</span><input type="password" id="rpass" value="${esc(getPass())}" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button class="btn" id="revBtn">Get review</button><div class="status" id="revStatus" role="status"></div><div id="revOut" class="review" ${lastReviewHtml ? '' : 'hidden'}>${lastReviewHtml}</div></div>
+    <div class="panel"><h3>Session details</h3><div class="tbl"><table><thead><tr><th>Date</th><th>Chat</th><th>Sentences</th><th>Mist./10</th><th>New words</th><th>Words/sent.</th><th>Score</th><th>Level</th></tr></thead><tbody>
+      ${S.map(s => `<tr><td>${esc(s.date)}</td><td>${esc(s.title)}</td><td>${s.n}</td><td>${s.rate === null ? '–' : r1(s.rate)}</td><td>${s.newW}</td><td>${r1(s.avg)}</td><td>${s.score}</td><td>${levelOf(s.score)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="cap" style="margin:10px 0 0">How this is measured: answer sentences ("A:" lines) are analysed in your browser. Imported or copied material counts too, so the numbers are most meaningful for your own chats. The level is a rough heuristic.</p></div>`;
+}
+$('#prog').addEventListener('input', ev => { if (ev.target.id === 'rpass') { setPass(ev.target.value); $('#pass').value = $('#epass').value = getPass(); } });
+$('#prog').addEventListener('click', ev => {
+  const b = ev.target.closest('#revBtn'); if (!b || !lastStats) return;
+  const st = $('#revStatus'), { early, late, ...stats } = lastStats;
+  if (!getPass()) { st.textContent = 'Enter your passphrase first.'; st.className = 'status err'; return; }
+  busy([b], st, async () => { say(st, 'Asking Gemini…'); const j = await api('/api/notebook', { action: 'review', stats, early, late }); lastReviewHtml = mdLite(j.text); $('#revOut').innerHTML = lastReviewHtml; $('#revOut').hidden = false; say(st, ''); });
+});
 
 // ---------- tabs ----------
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -336,7 +499,7 @@ $('#commit').onclick = () => busy([$('#gen'), $('#commit')], status, async () =>
 const dlg = $('#dlg'), es = $('#estatus'); let editing = null;
 function splitSection(md, raw) {
   if (!raw) return { before: '', text: md.trim(), after: '', whole: true };
-  const L = md.split('\n'), isH = l => /^##/.test(l.trim());
+  const L = md.split('\n'), isH = l => /^##(?!#)/.test(l.trim());
   const s = L.findIndex(l => isH(l) && l.replace(/^#+\s*/, '').trim() === raw.trim());
   if (s < 0) return { before: '', text: md.trim(), after: '', whole: true };
   let e = L.findIndex((l, i) => i > s && isH(l)); if (e < 0) e = L.length;
@@ -363,6 +526,61 @@ $('#esave').onclick = () => busy([$('#esave'), $('#eload')], es, async () => {
   say(es, 'Saving…'); await api('/api/notebook', { action: 'update', id: editing.t.entryId, markdown: md, sha: editing.sha });
   dlg.close(); toast('Saved. Reload the notebook in about a minute to see your changes.');
 });
+
+// ---------- merge, versions, delete ----------
+const mdlg = $('#mdlg'), cdlg = $('#cdlg'); let cfn = null;
+function askConfirm(title, msg, label, danger, fn) {
+  $('#ctitle').textContent = title; $('#cmsg').textContent = msg; const ok = $('#cok'); ok.textContent = label; ok.className = 'btn' + (danger ? ' danger' : '');
+  say($('#cstatus'), ''); syncPass(getPass()); cfn = fn; cdlg.showModal(); $('#ccancel').focus();
+}
+$('#ccancel').onclick = () => cdlg.close();
+$('#cok').onclick = () => busy([$('#cok')], $('#cstatus'), async () => { await cfn(); cdlg.close(); });
+function setMerge(on) { mergeMode = on; picks.clear(); if (on) sel = ''; render(); }
+$('#mergeBtn').onclick = () => setMerge(true); $('#mcancel').onclick = () => setMerge(false);
+$('#mdo').onclick = () => { const f = topics.find(t => picks.has(t.key)); $('#mname').value = f ? f.en : ''; say($('#mstatus'), ''); syncPass(getPass()); mdlg.showModal(); $('#mname').focus(); };
+$('#mclose').onclick = () => mdlg.close();
+$('#msave').onclick = () => busy([$('#msave')], $('#mstatus'), async () => {
+  const name = $('#mname').value.trim(); if (!name) throw new Error('Give the merged topic a name.');
+  const list = [...merges, { id: 'm-' + Date.now().toString(36), name, members: [...picks] }];
+  say($('#mstatus'), 'Saving…'); await api('/api/notebook', { action: 'saveMerges', merges: list });
+  merges = list; buildTopics(); mdlg.close(); setMerge(false); toast(`Merged into "${name}". Your original topics are unchanged.`);
+});
+function unmerge(id) {
+  const m = merges.find(x => x.id === id); if (!m) return;
+  askConfirm(`Unmerge "${m.name}"?`, 'Your original topics come back unchanged. Nothing is deleted.', 'Unmerge', false, async () => {
+    const list = merges.filter(x => x.id !== id); await api('/api/notebook', { action: 'saveMerges', merges: list });
+    merges = list; sel = ''; buildTopics(); render(); toast('Unmerged.');
+  });
+}
+function parseBlock(md) {
+  const out = []; let ex = { lines: [] };
+  for (const l of md.split('\n')) {
+    const t = l.trim();
+    if (!t) { if (ex.lines.length) { out.push(ex); ex = { lines: [] }; } continue; }
+    const m = t.match(/^([QAR]):\s*(.*)$/); if (!m) continue;
+    const p = m[2].split('|').map(s => s.trim()); if (p[0]) ex.lines.push({ k: m[1], de: p[0], en: p[1] || '', note: p[2] || '' });
+  }
+  if (ex.lines.length) out.push(ex); return out;
+}
+function genVersion(t, level) {
+  if (!t || t.merged) return;
+  askConfirm(`Generate ${level} version?`, `Gemini rewrites "${t.en}" at ${level} level and saves it next to the original. This takes about 10 seconds and uses a little of your Gemini quota.`, `Generate ${level} version`, false, async () => {
+    say($('#cstatus'), 'Generating…');
+    const j = await api('/api/notebook', { action: 'addVersion', id: t.entryId, raw: t.raw, level });
+    const e = data.find(x => x.id === t.entryId), g = e && e.groups.find(x => x.title === t.raw);
+    if (g) { g.versions = g.versions || {}; g.versions[level] = parseBlock(j.block); }
+    ver[t.key] = level; buildTopics(); render(); toast(`${level} version saved to your notebook.`);
+  });
+}
+function delTopic(t) {
+  if (!t) return;
+  askConfirm(`Delete "${t.en}"?`, 'This removes the topic with its versions, grammar, words and mistakes from your notebook. If it is the only topic in its chat file, the whole file is deleted. You can restore it from your GitHub history.', 'Delete', true, async () => {
+    await api('/api/notebook', { action: 'deleteTopic', id: t.entryId, raw: t.raw });
+    const e = data.find(x => x.id === t.entryId);
+    if (e) { const gi = e.groups.findIndex(g => g.title === t.raw); if (t.raw && gi >= 0) e.groups.splice(gi, 1); else e.groups = []; if (!e.groups.length) data = data.filter(x => x !== e); }
+    if (sel === t.key) sel = ''; buildTopics(); render(); toast('Deleted.');
+  });
+}
 </script>
 </body>
 </html>
