@@ -42,3 +42,15 @@ A: Ja, natürlich! Wollen wir heute zusammen Mathe lernen? | Yes, of course! Sha
 A: Ich habe heute viel gelernt, weil meine App wirklich hilfreich ist. | I learned a lot today because my app is really helpful. | Perfekt & Kausalsatz
 
 A: Ich gehe heute nicht in den Park, obwohl das Wetter eigentlich schön ist. | I am not going to the park today, even though the weather is actually nice. | Konzessivsatz (obwohl)
+
+### B2
+
+Q: Könnten Sie mir freundlicherweise behilflich sein? | Could you kindly be of assistance? | Konjunktiv II
+
+A: Wir könnten uns heute gemeinsam mit den mathematischen Inhalten beschäftigen. | We could occupy ourselves with the mathematical content together today. | Nominalstil
+
+A: Wäre es mir möglich, mich heute intensiv der Mathematik zu widmen? | Would it be possible for me to dedicate myself to mathematics today? | Konjunktiv II
+
+A: Ich erziele heute beachtliche Fortschritte, da sich meine App als äußerst nützlich erweist. | I am making considerable progress today, as my app proves to be extremely useful. | Kausalsatz mit "da"
+
+A: Obwohl das Wetter instabil ist, bleibe ich zu Hause, anstatt in den Park zu gehen. | Although the weather is unstable, I am staying home instead of going to the park. | Konzessivsatz mit "obwohl"
